@@ -1,6 +1,6 @@
 # Sweety
 
-Sweety records up to four blood glucose readings per day. The Express API stores readings in PostgreSQL. The React client is planned for the next stage.
+Sweety records up to four blood glucose readings per day. The Express API stores readings in PostgreSQL. The React client supports signup, login and logout.
 
 ## Run the API
 
@@ -24,6 +24,18 @@ npm run dev
 ```
 
 The API defaults to http://localhost:3000/api. Use `npm start` to run without file watching. Tests use temporary tables on a single connection. PostgreSQL removes them on disconnect. The test user needs TEMPORARY on the database (normally enabled by default).
+
+## Run the React client
+
+Keep the API running on port 3000. Open another terminal at the repository root.
+
+```powershell
+cd client
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Requests to `/api` go to Express through the Vite development proxy. Run `npm run build` to create a production build.
 
 ## API
 
