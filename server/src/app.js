@@ -1,3 +1,4 @@
+import { report } from './reports.js';
 import { readings } from './readings.js';
 import express from 'express';
 import cookieParser from 'cookie-parser';
@@ -8,6 +9,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use('/api/auth', auth);
 app.use('/api', requireUser);
+app.get('/api/reports', report);
 app.use('/api/readings', readings);
 
 app.use((err, req, res, next) => {
