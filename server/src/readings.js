@@ -24,11 +24,50 @@ export async function listReadings(userId, start, end) {
   return rows;
 }
 
+function positiveInteger(value) {
+  return typeof value === 'string' && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value));
+}
+
 readings.get('/', async (req, res) => {
-  const { date } = req.query;
-  const error = dateError(date);
-  if (error) return res.status(400).json({ error });
-  res.json(await listReadings(req.user.id, date, date));
+  const { date, page = '1', limit = '20' } = req.query;
+  const userId = req.user.id;
+  const { startDate, endDate } = req.query;
+  if (startDate !== undefined || endDate !== undefined) {
+    if (date !== undefined)
+      return res.status(400).json({ error: 'Choose either a date or a range.' });
+    const error = dateError(startDate) || dateError(endDate);
+    if (error) return res.status(400).json({ error });
+    if (startDate > endDate)
+      return res.status(400).json({ error: 'Start date must be on or before end date.' });
+  }
+  if (date !== undefined) {
+    const error = dateError(date);
+    if (error) return res.status(400).json({ error });
+    // Preserve the original array response for a single day.
+    if (req.query.page === undefined && req.query.limit === undefined)
+      return res.json(await listReadings(userId, date, date));
+  }
+
+  if (!positiveInteger(limit) || Number(limit) > 100)
+    return res.status(400).json({ error: 'Limit must be a whole number from 1 to 100.' });
+  const offset = (Number(page) - 1) * Number(limit);
+  if (!positiveInteger(page) || !Number.isSafeInteger(offset))
+    return res.status(400).json({ error: 'Enter a valid page number starting at 1.' });
+
+  const filter = 'WHERE user_id=$1 AND ($2::date IS NULL OR reading_date BETWEEN $2 AND $3)';
+  const params = [userId, date ?? startDate ?? null, date ?? endDate ?? null];
+  const count = await db.query(`SELECT COUNT(*) AS total FROM readings ${filter}`, params);
+  const total = Number(count.rows[0].total);
+  const { rows } = await db.query(
+    `SELECT ${fields} FROM readings ${filter}
+     ORDER BY reading_date DESC, array_position($4::text[], slot)
+     LIMIT $5 OFFSET $6`,
+    [...params, slots, Number(limit), offset]
+  );
+  res.json({
+    readings: rows,
+    pagination: { page: Number(page), limit: Number(limit), total, totalPages: Math.ceil(total / limit) }
+  });
 });
 
 readings.param('id', (req, res, next, id) => {

@@ -118,3 +118,49 @@ test('daily slot order, average and inclusive month boundaries', async () => {
   assert.equal((await report('mtd')).summary.count, 4);
   assert.equal((await report('monthly')).summary.count, 1);
 });
+
+test('history defaults, stable pages and private totals', async () => {
+  const user = await register('History');
+  const history = async query => (await request('readings' + query, 200, user)).data;
+  assert.deepEqual(await history(''), {
+    readings: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 }
+  });
+
+  for (const fields of [{ date: '2024-03-14' }, { slot: 'after_dinner' }, {}])
+    await request('readings', 201, user, 'POST', { ...entry, ...fields });
+
+  const first = await history('?limit=2');
+  assert.deepEqual(first.pagination, { page: 1, limit: 2, total: 3, totalPages: 2 });
+  assert.deepEqual(first.readings.map(row => row.slot), ['fasting', 'after_dinner']);
+  const second = await history('?page=2&limit=2');
+  assert.deepEqual(second.readings.map(row => row.date), ['2024-03-14']);
+  const pastEnd = await history('?page=3&limit=2');
+  assert.equal(pastEnd.pagination.total, 3);
+  assert.deepEqual(pastEnd.readings, []);
+
+  const filtered = await history('?date=2024-03-15&page=2&limit=1');
+  assert.equal(filtered.pagination.total, 2);
+  assert.equal(filtered.readings[0].slot, 'after_dinner');
+  assert.deepEqual(await history('?date=2024-03-15'), first.readings);
+});
+
+test('pagination rejects invalid or repeated parameters', async () => {
+  for (const query of ['page=0', 'page=-1', 'page=1.5', 'page=1&page=2', 'limit=', 'limit=101', 'limit=abc'])
+    await request('readings?' + query, 400, alice);
+});
+
+test('history filters both totals and pages by inclusive report dates', async () => {
+  const user = await register('Period');
+  for (const date of ['2024-02-29', '2024-03-01', '2024-03-15', '2024-03-16'])
+    await request('readings', 201, user, 'POST', { ...entry, date });
+
+  const path = 'readings?startDate=2024-03-01&endDate=2024-03-15&limit=1';
+  const first = await request(path, 200, user);
+  assert.equal(first.data.pagination.total, 2);
+  assert.equal(first.data.readings[0].date, '2024-03-15');
+  const second = await request(path + '&page=2', 200, user);
+  assert.equal(second.data.readings[0].date, '2024-03-01');
+  await request(path + '&date=2024-03-01', 400, user);
+  await request('readings?startDate=2024-03-01', 400, user);
+  await request('readings?startDate=2024-03-02&endDate=2024-03-01', 400, user);
+});
