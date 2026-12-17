@@ -1,3 +1,4 @@
+import { PeriodPicker, ReportRange, ReportDetails } from './Reports.jsx';
 import ReadingForm from './ReadingForm.jsx';
 import { useEffect, useState } from 'react';
 import { request } from './api.js';
@@ -16,7 +17,8 @@ function shift(date, days) {
   return result.toISOString().slice(0, 10);
 }
 
-function DailyReadings({ date, onExpired }) {
+function Readings({ date, period, openDiary, onExpired }) {
+  const type = period || 'daily';
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
   const [action, setAction] = useState(null);
@@ -25,7 +27,7 @@ function DailyReadings({ date, onExpired }) {
   useEffect(() => {
     let active = true;
     setError('');
-    request('/reports?type=daily&date=' + date)
+    request('/reports?type=' + type + '&date=' + date)
       .then(data => { if (active) setReport(data); })
       .catch(err => {
         if (!active) return;
@@ -33,7 +35,7 @@ function DailyReadings({ date, onExpired }) {
         setError(err.message);
       });
     return () => { active = false; };
-  }, [date, refresh, onExpired]);
+  }, [date, type, refresh, onExpired]);
 
   if (!report) return error
     ? <div role="alert">{error} <button onClick={() => setRefresh(n => n + 1)}>Retry</button></div>
@@ -49,14 +51,16 @@ function DailyReadings({ date, onExpired }) {
 
   const { average, highest, lowest, count } = report.summary;
   return <>
+    {period && <ReportRange report={report} type={type} />}
     <div className="stats" aria-live="polite">
       {[['Average', average?.toFixed(1)], ['Highest', highest], ['Lowest', lowest], ['Readings', count]].map(([title, value]) =>
         <div key={title}>{title}
-          <div><strong>{value ?? '—'}</strong> {title === 'Readings' ? '/ 4' : 'mg/dl'}</div>
+          <div><strong>{value ?? '—'}</strong> {title === 'Readings' ? (type === 'daily' ? '/ 4' : '') : 'mg/dl'}</div>
         </div>
       )}
     </div>
-    <div className="log">
+    {period ? <ReportDetails report={report} type={type} slots={slots} openDiary={openDiary} /> :
+      <div className="log">
       <h2>Daily readings</h2>
       {!count && <p>No readings yet. Choose a slot to add your first reading for this day.</p>}
       {slots.map(([slot, label, icon]) => {
@@ -77,7 +81,7 @@ function DailyReadings({ date, onExpired }) {
               onClick={() => setAction({ slot, label })}>+ Add</button>}
         </div>;
       })}
-    </div>
+    </div>}
     {action?.reading && form}
   </>;
 }
@@ -85,12 +89,27 @@ function DailyReadings({ date, onExpired }) {
 export default function Dashboard({ brand, user, logout, error, setUser }) {
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' });
   const [date, setDate] = useState(today);
+  const [period, setPeriod] = useState(null);
+
+  function openDiary(day) {
+    setDate(day);
+    setPeriod(null);
+  }
+
   return <div className="diary">
-    <header>{brand}<span>{user.name}</span><button className="plain" onClick={logout}>Log out</button></header>
+    <header>
+      {brand}
+      <div className="pages">
+        <button aria-pressed={!period} onClick={() => openDiary(date)}>Diary</button>
+        <button aria-pressed={!!period} onClick={() => setPeriod(period || 'daily')}>Reports</button>
+      </div>
+      <span>{user.name}</span>
+      <button className="plain" onClick={logout}>Log out</button>
+    </header>
     <main>
       {error && <div role="alert">{error}</div>}
       <div className="day">
-        <h1>Glucose diary</h1>
+        <h1>{period ? 'Reports' : 'Glucose diary'}</h1>
         <nav aria-label="Select a day">
           {date !== today && <button className="plain" onClick={() => setDate(today)}>Today</button>}
           <button aria-label="Previous day" disabled={date <= '0001-01-01'} onClick={() => setDate(shift(date, -1))}>‹</button>
@@ -99,7 +118,8 @@ export default function Dashboard({ brand, user, logout, error, setUser }) {
           <button aria-label="Next day" disabled={date >= today} onClick={() => setDate(shift(date, 1))}>›</button>
         </nav>
       </div>
-      <DailyReadings key={date} date={date} onExpired={setUser} />
+      {period && <PeriodPicker type={period} onChange={setPeriod} />}
+      <Readings key={date + period} date={date} period={period} openDiary={openDiary} onExpired={setUser} />
     </main>
   </div>;
 }
