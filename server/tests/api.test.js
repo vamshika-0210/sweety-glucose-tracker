@@ -2,16 +2,14 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { once } from 'node:events';
-import { randomUUID } from 'node:crypto';
-
-const schema = 'test_' + randomUUID().replaceAll('-', '');
+// Keep temporary tables on one connection and exclude public tables from lookups.
 const url = new URL(process.env.DATABASE_URL);
-url.searchParams.set('options', '-c search_path=' + schema);
+url.searchParams.set('options', '-c search_path=pg_temp');
 process.env.DATABASE_URL = url.href;
 const { db } = await import('../src/db.js');
 const { app } = await import('../src/app.js');
 const { range } = await import('../src/reports.js');
-let server, alice, bob;
+let server, alice, bob, client;
 
 async function request(path, status, cookie = '', method = 'GET', body) {
   const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/' + path, {
@@ -30,8 +28,11 @@ async function register(name) {
 }
 
 before(async () => {
-  await db.query('CREATE SCHEMA ' + schema);
-  await db.query(await readFile('database/schema.sql', 'utf8'));
+  // Pool queries can discard the connection after an expected duplicate-key error.
+  client = await db.connect();
+  db.query = client.query.bind(client);
+  const schema = await readFile('database/schema.sql', 'utf8');
+  await db.query(schema.replaceAll('CREATE TABLE', 'CREATE TEMP TABLE'));
   server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   alice = await register('Alice');
@@ -40,7 +41,8 @@ before(async () => {
 
 after(async () => {
   server?.close();
-  await db.query('DROP SCHEMA IF EXISTS ' + schema + ' CASCADE');
+
+  client?.release();
   await db.end();
 });
 

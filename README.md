@@ -23,7 +23,7 @@ npm test
 npm run dev
 ```
 
-The API defaults to http://localhost:3000/api. Use `npm start` to run without file watching. Tests create and drop a randomly named schema in the configured database. The database user needs permission to create schemas.
+The API defaults to http://localhost:3000/api. Use `npm start` to run without file watching. Tests use temporary tables on a single connection. PostgreSQL removes them on disconnect. The test user needs TEMPORARY on the database (normally enabled by default).
 
 ## API
 
