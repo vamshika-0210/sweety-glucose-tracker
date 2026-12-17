@@ -4,8 +4,8 @@ import './dashboard.css';
 
 const slots = [
   ['fasting', 'Fasting', 'M3 17h18M6 21h12M7 14a5 5 0 0 1 10 0M12 3v3M4 7l2 2M20 7l-2 2'],
-  ['after_breakfast', 'After breakfast', 'M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M7 3v3M12 3v3'],
-  ['after_lunch', 'After lunch', 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1'],
+  ['after_breakfast', 'After breakfast', 'M5 11C0 9 2 3 12 3S24 9 19 11V19Q19 21 17 21H7Q5 21 5 19ZM9 9l-1 2m5-3-3 6m6-4-2 4'],
+  ['after_lunch', 'After lunch', 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M1 4v5q2 3 4 0V4M3 4v16M22 20V4q-3 3-3 9h3'],
   ['after_dinner', 'After dinner', 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z']
 ];
 
