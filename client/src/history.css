@@ -1,0 +1,21 @@
+.log.history-day { padding: 18px 24px 24px; margin-bottom: 18px; }
+.history-heading, .diary .history-pages { display: flex; align-items: center; justify-content: space-between; }
+.history-heading { padding-bottom: 12px; border-bottom: 1px solid #e5ece8; }
+.history-heading h2 { font-size: 19px; margin: 0; }
+.history-heading .plain { padding: 7px; font-size: 14px; }
+.history-day dl { display: grid; grid-template-columns: repeat(4, 1fr); margin: 20px 0 0; }
+.history-day dl > div + div { border-left: 1px solid #e5ece8; padding-left: 2vw; }
+.history-day dt { display: flex; align-items: center; gap: 7px; color: #536c66; font-size: 15px; }
+.history-day svg { width: 21px; stroke: #08796a; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.history-day dd { margin: 5px 0 0; color: #587169; font-size: 14px; }
+.history-day strong { font-size: 26px; color: #153d39; font-weight: 600; }
+.diary .history-pages { padding: 8px; }
+@media (max-width: 760px) {
+  .log.history-day { padding: 14px; }
+  .history-heading h2 { font-size: 16px; }
+  .history-day dl { grid-template-columns: repeat(2, 1fr); gap: 16px 8px; }
+  .history-day dl > div + div { padding-left: 0; border: 0; }
+  .history-day dt { font-size: 14px; gap: 4px; }
+  .history-day svg { width: 17px; }
+}
+.history-filter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 6px 12px; background: #e3f4ee; border-radius: 12px; margin-bottom: 18px; }

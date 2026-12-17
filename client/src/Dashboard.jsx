@@ -1,3 +1,4 @@
+import History from './History.jsx';
 import { PeriodPicker, ReportRange, ReportDetails } from './Reports.jsx';
 import ReadingForm from './ReadingForm.jsx';
 import { useEffect, useState } from 'react';
@@ -17,7 +18,7 @@ function shift(date, days) {
   return result.toISOString().slice(0, 10);
 }
 
-function Readings({ date, period, openDiary, onExpired }) {
+function Readings({ date, period, openDiary, openHistory, onExpired }) {
   const type = period || 'daily';
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
@@ -59,7 +60,7 @@ function Readings({ date, period, openDiary, onExpired }) {
         </div>
       )}
     </div>
-    {period ? <ReportDetails report={report} type={type} slots={slots} openDiary={openDiary} /> :
+    {period ? <ReportDetails report={report} type={type} slots={slots} openDiary={openDiary} openHistory={openHistory} /> :
       <div className="log">
       <h2>Daily readings</h2>
       {!count && <p>No readings yet. Choose a slot to add your first reading for this day.</p>}
@@ -88,42 +89,60 @@ function Readings({ date, period, openDiary, onExpired }) {
 
 export default function Dashboard({ brand, user, logout, error, setUser }) {
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' });
-  const [showReports, setShowReports] = useState(false);
+  const [view, setView] = useState('Diary');
+  const [historyPage, setHistoryPage] = useState(1);
+  const showReports = view === 'Reports';
   const [diaryDate, setDiaryDate] = useState(today);
   const [reportDate, setReportDate] = useState(today);
   const [period, setPeriod] = useState('daily');
   const date = showReports ? reportDate : diaryDate;
   const setDate = showReports ? setReportDate : setDiaryDate;
 
-  function openDiary(day) {
+  const [historyRange, setHistoryRange] = useState(null);
+
+  function openHistory(range = null) {
+    setHistoryRange(range);
+    setHistoryPage(1);
+    setView('History');
+    window.scrollTo(0, 0);
+  }
+
+  function openDiary(day = diaryDate) {
     setDiaryDate(day);
-    setShowReports(false);
+    setView('Diary');
   }
 
   return <div className="diary">
     <header>
       {brand}
       <div className="pages">
-        <button aria-pressed={!showReports} onClick={() => setShowReports(false)}>Diary</button>
-        <button aria-pressed={showReports} onClick={() => setShowReports(true)}>Reports</button>
+        {['Diary', 'Reports', 'History'].map(name => (
+          <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>{name}</button>
+        ))}
       </div>
       <span>{user.name}</span>
       <button className="plain" onClick={logout}>Log out</button>
     </header>
     <main>
       {error && <div role="alert">{error}</div>}
-      <div className="day">
-        <h1>{showReports ? 'Reports' : 'Glucose diary'}</h1>
-        <nav aria-label="Select a day">
-          {date !== today && <button className="plain" onClick={() => setDate(today)}>Today</button>}
-          <button aria-label="Previous day" disabled={date <= '0001-01-01'} onClick={() => setDate(shift(date, -1))}>‹</button>
-          <input aria-label="Reading date" type="date" min="0001-01-01" max={today} value={date}
-            onChange={e => { if (e.target.value && e.target.validity.valid) setDate(e.target.value); }} />
-          <button aria-label="Next day" disabled={date >= today} onClick={() => setDate(shift(date, 1))}>›</button>
-        </nav>
-      </div>
-      {showReports && <PeriodPicker type={period} onChange={setPeriod} />}
-      <Readings key={date + (showReports ? period : 'diary')} date={date} period={showReports ? period : null} openDiary={openDiary} onExpired={setUser} />
+      {view === 'History' ? (
+        <History key={historyRange?.startDate} range={historyRange} clearRange={() => openHistory()} page={historyPage} setPage={setHistoryPage} slots={slots}
+          openDiary={openDiary} onExpired={setUser} />
+      ) : (
+        <>
+          <div className="day">
+            <h1>{showReports ? 'Reports' : 'Glucose diary'}</h1>
+            <nav aria-label="Select a day">
+              <button aria-label="Previous day" disabled={date <= '0001-01-01'} onClick={() => setDate(shift(date, -1))}>‹</button>
+              <input aria-label="Reading date" type="date" min="0001-01-01" max={today} value={date}
+                onChange={e => { if (e.target.value && e.target.validity.valid) setDate(e.target.value); }} />
+              <button aria-label="Next day" disabled={date >= today} onClick={() => setDate(shift(date, 1))}>›</button>
+            </nav>
+          </div>
+          {showReports && <PeriodPicker type={period} onChange={setPeriod} />}
+          <Readings key={date + (showReports ? period : 'diary')} date={date} period={showReports ? period : null} openHistory={openHistory} openDiary={openDiary} onExpired={setUser} />
+        </>
+      )}
     </main>
   </div>;
 }
