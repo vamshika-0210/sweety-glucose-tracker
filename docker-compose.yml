@@ -5,7 +5,9 @@ services:
       POSTGRES_DB: sweety
       POSTGRES_USER: sweety
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in the root .env}
     volumes:
+      - ./server/database/init-role.sql:/docker-entrypoint-initdb.d/01-role.sql:ro
       - sweety_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sweety", "-d", "sweety"]
@@ -19,8 +21,9 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://sweety:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}@db:5432/sweety
+      DATABASE_URL: postgresql://sweety_app:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in the root .env}@db:5432/sweety
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env}
+      HOST: "0.0.0.0"
       PORT: "3000"
     ports:
       - "127.0.0.1:8080:3000"

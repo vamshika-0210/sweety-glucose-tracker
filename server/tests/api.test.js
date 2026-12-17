@@ -17,6 +17,7 @@ async function request(path, status, cookie = '', method = 'GET', body) {
   });
   const data = res.status === 204 ? null : await res.json();
   assert.equal(res.status, status, path + ' ' + JSON.stringify(data));
+  assert.equal(res.headers.get('cache-control'), 'no-store');
   return { data, cookie: res.headers.get('set-cookie')?.split(';')[0] };
 }
 
@@ -58,7 +59,10 @@ test('login, duplicate registration, password storage and logout', async () => {
   assert.equal(data.password_hash, undefined);
   const result = await db.query('SELECT password_hash FROM users');
   assert.match(result.rows[0].password_hash, /^\$2/);
-  const logout = await request('auth/logout', 204, bob, 'POST');
+  const otherSession = await request('auth/login', 200, '', 'POST', account('Bob'));
+  const logout = await request('auth/logout', 204, otherSession.cookie, 'POST');
+  await request('auth/me', 401, otherSession.cookie);
+  await request('auth/me', 200, bob);
   assert.equal(logout.cookie, 'session=');
 });
 
@@ -181,4 +185,29 @@ test('date pagination keeps all four slots together across a partial day boundar
   const second = (await request(path + '&page=2', 200, user)).data;
   assert.ok(second.readings.every(row => row.date === '2024-12-12'));
   assert.deepEqual(second.readings.map(row => row.slot), slots);
+});
+
+test('malformed requests return JSON with the correct status', async () => {
+  const url = 'http://127.0.0.1:' + server.address().port + '/api/readings';
+  for (const [type, body, status] of [
+    ['text/plain', 'invalid', 415],
+    ['application/json', '{', 400],
+    ['application/json', JSON.stringify({ value: 'x'.repeat(17000) }), 413]
+  ]) {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': type }, body });
+    assert.equal(res.status, status);
+    assert.ok((await res.json()).error);
+  }
+  await request('missing', 404, alice);
+  await request('auth/register', 400, '', 'POST', { ...account('Test'), name: 'a\0b' });
+});
+
+test('cross-site writes are refused before the reading is saved', async () => {
+  const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/readings', {
+    method: 'POST',
+    headers: { cookie: alice, 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'cross-site' },
+    body: JSON.stringify({ ...entry, date: '2024-05-01' })
+  });
+  assert.equal(res.status, 403);
+  assert.deepEqual((await request('readings?date=2024-05-01', 200, alice)).data, []);
 });

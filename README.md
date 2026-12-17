@@ -17,7 +17,7 @@ The seed uses the current and previous calendar months. It leaves gaps in the ch
 For a local demo, use Docker with Compose v2 or newer and Linux containers. This option builds React and serves it through Express. PostgreSQL runs on the internal Compose network with its own data volume. You can skip the local installation steps below.
 
 1. Copy [the Compose template](.env.example) to `.env` in the repository root. This is separate from `server/.env`.
-2. Set `POSTGRES_PASSWORD` and `JWT_SECRET` to two different random hex strings. In PowerShell, run `[guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')` twice. Keep the same database password while reusing the volume.
+2. Set `POSTGRES_PASSWORD`, `APP_DB_PASSWORD` and `JWT_SECRET` to three different random hex strings. In PowerShell, run `[guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')` three times. Keep both database passwords unchanged when reusing the volume.
 3. Run the following from the repository root.
 
 ```powershell
@@ -26,6 +26,8 @@ docker compose logs -f app
 ```
 
 Once Express reports that it is listening, press Ctrl+C to exit the log viewer. The containers keep running. To add the optional demo account, run `docker compose exec app node database/seed.js`.
+
+On a fresh volume, PostgreSQL runs [init-role.sql](server/database/init-role.sql) to create the non-superuser `sweety_app` role. Existing volumes from the earlier Compose configuration need that role and table permissions provisioned before upgrading. Back up existing data first.
 
 Open [Sweety on port 8080](http://127.0.0.1:8080). Run `docker compose down` to stop the app and database. The named volume retains readings between runs. This setup is intended for local evaluation over HTTP.
 
@@ -51,8 +53,10 @@ Edit `server/.env` using [the server template](server/.env.example).
 | Variable | Value |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection URL for the database above. Replace the username and password and URL-encode any special characters in them. |
-| `JWT_SECRET` | Paste the random value printed by the Node command. Keep this private. |
+| `JWT_SECRET` | Paste the random value printed by the Node command. Use at least 32 random characters. Keep this private. |
 | `PORT` | Keep `3000` for the default Vite proxy. |
+| `HOST` | Defaults to `127.0.0.1` for local development. Compose sets the container host separately. |
+| `NODE_ENV` | Use `development` locally. Production mode requires HTTPS cookies and disables demo seeding. |
 
 ```powershell
 npm run db:setup
@@ -83,7 +87,7 @@ Run `npm test` or `npm run test:coverage` in each directory after installing its
 | `server/` | Node integration tests for authentication, ownership, reading validation, date ranges and pagination | PostgreSQL and `server/.env`. Tests use connection-local temporary tables and need the TEMPORARY privilege. |
 | `client/` | Vitest and React Testing Library tests for user workflows, forms, history and charts | HTTP responses are simulated. No running API or database is needed. |
 
-Frontend coverage includes all application JavaScript and JSX under `client/src`. Open `client/coverage/index.html` for the detailed report. Backend coverage includes loaded modules under `server/src`. The tests start Express directly, so they skip the standalone startup file.
+Frontend coverage includes all application JavaScript and JSX under `client/src` and the shared diary rules. Open `client/coverage/index.html` for the detailed report. Backend coverage includes loaded modules under `server/src` and shared rules. The tests start Express directly, so they skip the standalone startup file.
 
 ## API
 
@@ -106,6 +110,10 @@ Send JSON and retain the HTTP-only session cookie returned at login. The API der
 ```
 
 ## Notes
+
+- This is a single-server assessment app for fictional data. Active session IDs are kept in memory. Logout invalidates that session, and restarting the API signs everyone out. A multi-instance deployment would need a shared session store.
+- Registration and login share a limit of 15 failed attempts per IP in 15 minutes. The development proxy can make local requests share an IP.
+- The browser, API and seed script use [shared diary rules](shared/diary.mjs). Keep the database constraints in sync if the slot list or glucose limits change.
 
 - Dates follow the Asia/Kolkata calendar. Future dates are rejected. Values must be whole numbers from 40 to 600 mg/dl.
 - PostgreSQL limits slots to `fasting`, `after_breakfast`, `after_lunch` and `after_dinner`. A unique constraint on user, date and slot prevents duplicate entries, including simultaneous submissions.

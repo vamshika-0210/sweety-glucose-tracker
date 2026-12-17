@@ -7,4 +7,5 @@ await db.query('SELECT 1');
 // The Docker image bundles the React build alongside the API.
 app.use(express.static(fileURLToPath(new URL('../public/', import.meta.url))));
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log('Sweety API listening on port ' + port));
+const host = process.env.HOST || '127.0.0.1';
+app.listen(port, host, () => console.log('Sweety API listening on port ' + port));
