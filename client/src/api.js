@@ -1,6 +1,6 @@
-export async function request(path, body) {
-  const response = await fetch('/api' + path, body === undefined ? {} : {
-    method: 'POST',
+export async function request(path, body, method = body === undefined ? 'GET' : 'POST') {
+  const response = await fetch('/api' + path, body === undefined ? { method } : {
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });

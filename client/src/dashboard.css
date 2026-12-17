@@ -1,5 +1,5 @@
 .diary { min-height: 100vh; background: #f5f8f5; }
-.diary header, .day, .diary nav, .slot, .slot form { display: flex; align-items: center; gap: 14px; }
+.diary header, .day, .diary nav, .slot, .actions { display: flex; align-items: center; gap: 14px; }
 .diary header { background: white; padding: 18px max(5%, (100% - 960px)/2); border-bottom: 1px solid #dae6df; }
 .diary header span { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .diary main { display: block; min-height: auto; width: min(90%, 960px); margin: auto; padding: 44px 0; }
@@ -26,9 +26,6 @@
 .slot svg { width: 40px; padding: 9px; background: #fff3dc; stroke: #a4621f; fill: none; stroke-width: 1.8; stroke-linecap: round; border-radius: 50%; }
 .slot:last-child svg { background: #ededff; stroke: #625c9e; }
 .slot strong { margin-right: auto; font-weight: 600; }
-.slot form { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.slot input { width: 100px; }
-.slot [role="alert"] { flex-basis: 100%; margin: 0; }
 @media (max-width: 760px) {
   .diary main { padding: 26px 0; }
   .diary h1 { font-size: 34px; }
@@ -38,5 +35,17 @@
   .stats > div, .log { padding: 14px; }
   .stats strong { font-size: 25px; }
   .diary button { padding: 9px; white-space: nowrap; }
-  .slot form { width: 100%; justify-content: flex-start; }
+}
+.diary .actions { gap: 6px; justify-content: flex-end; }
+.diary .remove { color: #a4382c; }
+.diary .remove:hover { background: #fff1ee; }
+@media (max-width: 540px) {
+  .slot .actions { width: 100%; }
+}
+.quick-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.diary .quick-add input { width: 100px; padding: 10px; }
+.quick-add [role="alert"] { flex-basis: 100%; margin: 0; }
+@media (max-width: 540px) {
+  .quick-add { width: 100%; }
+  .diary .quick-add input { flex: 1; min-width: 80px; }
 }

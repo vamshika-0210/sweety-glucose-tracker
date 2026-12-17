@@ -1,3 +1,4 @@
+import ReadingForm from './ReadingForm.jsx';
 import { useEffect, useState } from 'react';
 import { request } from './api.js';
 import './dashboard.css';
@@ -18,8 +19,7 @@ function shift(date, days) {
 function DailyReadings({ date, onExpired }) {
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
-  const [editing, setEditing] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [action, setAction] = useState(null);
   const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
@@ -29,35 +29,23 @@ function DailyReadings({ date, onExpired }) {
       .then(data => { if (active) setReport(data); })
       .catch(err => {
         if (!active) return;
-        if (err.status === 401) return onExpired();
+        if (err.status === 401) return onExpired(null);
         setError(err.message);
       });
     return () => { active = false; };
   }, [date, refresh, onExpired]);
 
-  async function save(event) {
-    event.preventDefault();
-    const value = new FormData(event.currentTarget).get('value');
-    if (!value) return setError('Please enter a glucose value.');
-    if (!Number.isInteger(Number(value)) || value < 40 || value > 600)
-      return setError('Enter a whole number between 40 and 600 mg/dl.');
-    setSaving(true);
-    try {
-      await request('/readings', { date, slot: editing, value: Number(value) });
-      setEditing('');
-      setReport(null);
-      setRefresh(n => n + 1);
-    } catch (err) {
-      if (err.status === 401) return onExpired();
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
-  }
-
   if (!report) return error
     ? <div role="alert">{error} <button onClick={() => setRefresh(n => n + 1)}>Retry</button></div>
     : <p role="status">Loading readings…</p>;
+
+  const form = action && <ReadingForm key={action.slot} action={action} date={date} onExpired={onExpired}
+    onClose={() => setAction(null)}
+    onSaved={() => {
+      setAction(null);
+      setReport(null);
+      setRefresh(n => n + 1);
+    }} />;
 
   const { average, highest, lowest, count } = report.summary;
   return <>
@@ -76,17 +64,21 @@ function DailyReadings({ date, onExpired }) {
         return <div className="slot" key={slot}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>
           <strong>{label}</strong>
-          {reading ? <span><b>{reading.value}</b> mg/dl</span> : editing === slot ?
-            <form onSubmit={save} noValidate>
-              <input autoFocus type="number" name="value" aria-label={label + ' glucose in mg/dl'} placeholder="mg/dl" />
-              <button disabled={saving}>Save</button>
-              <button type="button" disabled={saving} className="plain" onClick={() => { setEditing(''); setError(''); }}>Cancel</button>
-              {error && <div role="alert">{error}</div>}
-            </form> :
-            <button className="add" disabled={saving} aria-label={'Add ' + label} onClick={() => { setEditing(slot); setError(''); }}>+ Add</button>}
+          {reading ? <>
+            <span><b>{reading.value}</b> mg/dl</span>
+            <div className="actions">
+              <button className="plain" aria-label={'Edit ' + label}
+                onClick={() => setAction({ reading, slot, label })}>Edit</button>
+              <button className="plain remove" aria-label={'Delete ' + label}
+                onClick={() => setAction({ reading, slot, label, deleting: true })}>Delete</button>
+            </div>
+          </> : action?.slot === slot ? form :
+            <button className="add" aria-label={'Add ' + label}
+              onClick={() => setAction({ slot, label })}>+ Add</button>}
         </div>;
       })}
     </div>
+    {action?.reading && form}
   </>;
 }
 
