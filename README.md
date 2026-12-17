@@ -12,6 +12,29 @@ After running the seed command in either setup below, sign in with `demo@sweety.
 
 The seed uses the current and previous calendar months. It leaves gaps in the chart and two slots open today on the first run. Rerunning fills missing sample slots, including deleted ones, without overwriting saved values. If the email belongs to an account with a different password, the script stops.
 
+## Screenshots
+
+| Glucose diary | Month-to-date report |
+| --- | --- |
+| ![Daily summary and readings by time slot](screenshots/03-diary.jpg) | ![Month-to-date summary and daily average chart](screenshots/06-month-to-date.jpg) |
+
+<details>
+<summary>View the other six screenshots</summary>
+
+| Login | Sign up |
+| --- | --- |
+| ![Login form](screenshots/01-login.jpg) | ![Account registration form](screenshots/02-signup.jpg) |
+
+| Input validation | Daily report |
+| --- | --- |
+| ![Error for a reading below 40 mg/dl](screenshots/04-validation.jpg) | ![Daily statistics and individual readings](screenshots/05-daily-report.jpg) |
+
+| Previous month | Reading history |
+| --- | --- |
+| ![Previous calendar month's glucose trend](screenshots/07-previous-month.jpg) | ![Reading history grouped by date](screenshots/08-history.jpg) |
+
+</details>
+
 ## Run with Docker Compose
 
 For a local demo, use Docker with Compose v2 or newer and Linux containers. This option builds React and serves it through Express. PostgreSQL runs on the internal Compose network with its own data volume. You can skip the local installation steps below.
