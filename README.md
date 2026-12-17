@@ -1,6 +1,6 @@
 # Sweety
 
-Sweety records up to four blood glucose readings per day. The Express API stores readings in PostgreSQL. The React client supports signup, login and logout.
+Sweety records up to four blood glucose readings per day. The Express API stores readings in PostgreSQL. The React client supports signup, login and a daily diary with date navigation, glucose summaries and entry by time slot.
 
 ## Run the API
 

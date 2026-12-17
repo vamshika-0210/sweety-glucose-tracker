@@ -18,6 +18,8 @@ function shift(date, days) {
 function DailyReadings({ date, onExpired }) {
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState('');
+  const [saving, setSaving] = useState(false);
   const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
@@ -32,6 +34,26 @@ function DailyReadings({ date, onExpired }) {
       });
     return () => { active = false; };
   }, [date, refresh, onExpired]);
+
+  async function save(event) {
+    event.preventDefault();
+    const value = new FormData(event.currentTarget).get('value');
+    if (!value) return setError('Please enter a glucose value.');
+    if (!Number.isInteger(Number(value)) || value < 40 || value > 600)
+      return setError('Enter a whole number between 40 and 600 mg/dl.');
+    setSaving(true);
+    try {
+      await request('/readings', { date, slot: editing, value: Number(value) });
+      setEditing('');
+      setReport(null);
+      setRefresh(n => n + 1);
+    } catch (err) {
+      if (err.status === 401) return onExpired();
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (!report) return error
     ? <div role="alert">{error} <button onClick={() => setRefresh(n => n + 1)}>Retry</button></div>
@@ -48,13 +70,20 @@ function DailyReadings({ date, onExpired }) {
     </div>
     <div className="log">
       <h2>Daily readings</h2>
-      {!count && <p>No readings yet.</p>}
+      {!count && <p>No readings yet. Choose a slot to add your first reading for this day.</p>}
       {slots.map(([slot, label, icon]) => {
         const reading = report.readings.find(row => row.slot === slot);
         return <div className="slot" key={slot}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>
           <strong>{label}</strong>
-          {reading ? <span><b>{reading.value}</b> mg/dl</span> : <span>—</span>}
+          {reading ? <span><b>{reading.value}</b> mg/dl</span> : editing === slot ?
+            <form onSubmit={save} noValidate>
+              <input autoFocus type="number" name="value" aria-label={label + ' glucose in mg/dl'} placeholder="mg/dl" />
+              <button disabled={saving}>Save</button>
+              <button type="button" disabled={saving} className="plain" onClick={() => { setEditing(''); setError(''); }}>Cancel</button>
+              {error && <div role="alert">{error}</div>}
+            </form> :
+            <button className="add" disabled={saving} aria-label={'Add ' + label} onClick={() => { setEditing(slot); setError(''); }}>+ Add</button>}
         </div>;
       })}
     </div>
