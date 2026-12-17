@@ -37,6 +37,12 @@ npm run dev
 
 Open the local URL printed by Vite. Requests to `/api` go to Express through the Vite development proxy. Run `npm run build` to create a production build.
 
+### Frontend tests
+
+From `client/`, run `npm test` or `npm run test:coverage`. React Testing Library exercises authentication, the diary, reading forms, reports, history and the chart with the real request helper and simulated HTTP responses. No running server or database is needed. Coverage includes all application JS and JSX under `client/src`, including files the tests never import. Open `client/coverage/index.html` to inspect the results.
+
+For backend coverage, run `npm run test:coverage` from `server/` with PostgreSQL running. Node reports loaded modules under `server/src`. The tests start Express directly, so the standalone startup file is outside this report.
+
 ## API
 
 Send JSON and retain the session cookie after login.
