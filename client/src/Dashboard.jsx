@@ -88,20 +88,24 @@ function Readings({ date, period, openDiary, onExpired }) {
 
 export default function Dashboard({ brand, user, logout, error, setUser }) {
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' });
-  const [date, setDate] = useState(today);
-  const [period, setPeriod] = useState(null);
+  const [showReports, setShowReports] = useState(false);
+  const [diaryDate, setDiaryDate] = useState(today);
+  const [reportDate, setReportDate] = useState(today);
+  const [period, setPeriod] = useState('daily');
+  const date = showReports ? reportDate : diaryDate;
+  const setDate = showReports ? setReportDate : setDiaryDate;
 
   function openDiary(day) {
-    setDate(day);
-    setPeriod(null);
+    setDiaryDate(day);
+    setShowReports(false);
   }
 
   return <div className="diary">
     <header>
       {brand}
       <div className="pages">
-        <button aria-pressed={!period} onClick={() => openDiary(date)}>Diary</button>
-        <button aria-pressed={!!period} onClick={() => setPeriod(period || 'daily')}>Reports</button>
+        <button aria-pressed={!showReports} onClick={() => setShowReports(false)}>Diary</button>
+        <button aria-pressed={showReports} onClick={() => setShowReports(true)}>Reports</button>
       </div>
       <span>{user.name}</span>
       <button className="plain" onClick={logout}>Log out</button>
@@ -109,7 +113,7 @@ export default function Dashboard({ brand, user, logout, error, setUser }) {
     <main>
       {error && <div role="alert">{error}</div>}
       <div className="day">
-        <h1>{period ? 'Reports' : 'Glucose diary'}</h1>
+        <h1>{showReports ? 'Reports' : 'Glucose diary'}</h1>
         <nav aria-label="Select a day">
           {date !== today && <button className="plain" onClick={() => setDate(today)}>Today</button>}
           <button aria-label="Previous day" disabled={date <= '0001-01-01'} onClick={() => setDate(shift(date, -1))}>‹</button>
@@ -118,8 +122,8 @@ export default function Dashboard({ brand, user, logout, error, setUser }) {
           <button aria-label="Next day" disabled={date >= today} onClick={() => setDate(shift(date, 1))}>›</button>
         </nav>
       </div>
-      {period && <PeriodPicker type={period} onChange={setPeriod} />}
-      <Readings key={date + period} date={date} period={period} openDiary={openDiary} onExpired={setUser} />
+      {showReports && <PeriodPicker type={period} onChange={setPeriod} />}
+      <Readings key={date + (showReports ? period : 'diary')} date={date} period={showReports ? period : null} openDiary={openDiary} onExpired={setUser} />
     </main>
   </div>;
 }
