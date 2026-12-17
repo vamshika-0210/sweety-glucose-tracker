@@ -25,6 +25,14 @@ npm run dev
 
 The API defaults to http://localhost:3000/api. Use `npm start` to run without file watching. Tests use temporary tables on a single connection. PostgreSQL removes them on disconnect. The test user needs TEMPORARY on the database (normally enabled by default).
 
+## Demo account
+
+After creating the tables, run `npm run seed` from `server/` against a local development database. Sign in with `demo@sweety.example` and `SweetyDemo26!`. These public demo credentials are for fictional data only.
+
+The script adds sample readings for the previous calendar month and the current month through today (India time). It leaves some days blank and two slots open today on a fresh seed. Try adding a reading, comparing monthly reports and paging through History.
+
+Rerunning fills missing sample slots, including deleted samples, without overwriting saved values. If the demo email has a different password, the script stops without changing the account.
+
 ## Run the React client
 
 Keep the API running on port 3000. Open another terminal at the repository root.
