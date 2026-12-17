@@ -6,12 +6,6 @@
 .diary .periods [aria-pressed="true"] { background: white; color: #08695f; box-shadow: 0 1px 4px #13362d1a; }
 .report-range { margin: 20px 0 14px; color: #153d39; font-size: 18px; font-weight: 600; }
 .log.empty-report { text-align: center; padding: 38px 18px; }
-.report-table { overflow-x: auto; }
-.report-table table { width: 100%; border-collapse: collapse; text-align: center; }
-.report-table td, .report-table th { padding: 10px; border-top: 1px solid #e5ece8; }
-.report-table thead { font-size: 14px; color: #536c66; }
-.report-table th:first-child { text-align: left; white-space: nowrap; position: sticky; left: 0; background: white; }
-.diary .report-table button { padding: 6px; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .diary header { flex-wrap: wrap; padding-bottom: 10px; }
   .diary header span { max-width: 28vw; }
@@ -38,3 +32,4 @@
   .log.trend { overflow-x: auto; }
   .plot { min-width: 0; }
 }
+.diary .view-readings { display: block; margin-left: auto; }

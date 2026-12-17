@@ -32,7 +32,7 @@ export function ReportRange({ report, type }) {
   return <p className="report-range">{range}</p>;
 }
 
-export function ReportDetails({ report, type, slots, openDiary }) {
+export function ReportDetails({ report, type, slots, openDiary, openHistory }) {
   if (!report.readings.length) return (
     <div className="log empty-report">
       <h2>No readings for this period</h2>
@@ -63,29 +63,10 @@ export function ReportDetails({ report, type, slots, openDiary }) {
     days[date][slot] = value;
   }
 
-  return (
-    <>
-      <GlucoseTrend days={days} />
-      <div className="log">
-        <h2>Readings by day</h2>
-        <p>Select a date to open it in your diary. Values are in mg/dl.</p>
-        <div className="report-table">
-          <table aria-label="Glucose readings by day in mg/dl">
-            <thead><tr>
-              <th scope="col">Date</th>
-              {slots.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
-            </tr></thead>
-            <tbody>
-              {Object.entries(days).reverse().map(([date, values]) =>
-                <tr key={date}>
-                  <th scope="row"><button className="plain" onClick={() => openDiary(date)}>{formatDate(date, false)}</button></th>
-                  {slots.map(([key]) => <td key={key}>{values[key] ?? '—'}</td>)}
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </>
-  );
+  return <>
+    <GlucoseTrend days={days} />
+    <button className="view-readings" onClick={() => openHistory({
+      startDate: report.startDate, endDate: report.endDate
+    })}>View readings →</button>
+  </>;
 }
