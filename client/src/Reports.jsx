@@ -1,3 +1,4 @@
+import GlucoseTrend from './GlucoseTrend.jsx';
 import './reports.css';
 
 const periods = [
@@ -63,25 +64,28 @@ export function ReportDetails({ report, type, slots, openDiary }) {
   }
 
   return (
-    <div className="log">
-      <h2>Readings by day</h2>
-      <p>Select a date to open it in your diary. Values are in mg/dl.</p>
-      <div className="report-table">
-        <table aria-label="Glucose readings by day in mg/dl">
-          <thead><tr>
-            <th scope="col">Date</th>
-            {slots.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
-          </tr></thead>
-          <tbody>
-            {Object.entries(days).reverse().map(([date, values]) =>
-              <tr key={date}>
-                <th scope="row"><button className="plain" onClick={() => openDiary(date)}>{formatDate(date, false)}</button></th>
-                {slots.map(([key]) => <td key={key}>{values[key] ?? '—'}</td>)}
-              </tr>
-            )}
-          </tbody>
-        </table>
+    <>
+      <GlucoseTrend days={days} />
+      <div className="log">
+        <h2>Readings by day</h2>
+        <p>Select a date to open it in your diary. Values are in mg/dl.</p>
+        <div className="report-table">
+          <table aria-label="Glucose readings by day in mg/dl">
+            <thead><tr>
+              <th scope="col">Date</th>
+              {slots.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
+            </tr></thead>
+            <tbody>
+              {Object.entries(days).reverse().map(([date, values]) =>
+                <tr key={date}>
+                  <th scope="row"><button className="plain" onClick={() => openDiary(date)}>{formatDate(date, false)}</button></th>
+                  {slots.map(([key]) => <td key={key}>{values[key] ?? '—'}</td>)}
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

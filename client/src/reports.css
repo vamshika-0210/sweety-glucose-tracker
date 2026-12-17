@@ -20,3 +20,21 @@
   .periods { width: 100%; }
   .diary .periods button { padding: 9px 4px; font-size: 14px; white-space: normal; }
 }
+
+.log.trend { margin-bottom: 24px; padding-bottom: 20px; }
+.trend-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.trend-title h2 { margin: 0; }
+.trend output { background: #e3f4ee; color: #08695f; border-radius: 9px; padding: 7px 12px; }
+.plot { position: relative; height: 172px; margin: 26px 16px 40px 42px; font-size: 13px; color: #526e66; }
+.plot svg { position: absolute; width: 100%; height: 100%; }
+.gridline { position: absolute; width: 100%; border-top: 1px dashed #d4e2dd; }
+.gridline span { position: absolute; right: calc(100% + 12px); transform: translateY(-50%); }
+.day-label { position: absolute; top: calc(100% + 9px); transform: translateX(-50%); }
+.diary .plot .point { position: absolute; padding: 0; width: 20px; height: 24px; background: transparent; transform: translate(-50%, -50%); }
+.point::before { content: ''; display: block; margin: auto; width: 7px; height: 7px; border: 2px solid #08796a; background: white; border-radius: 50%; }
+.point[aria-pressed=true]::before { background: #08796a; box-shadow: 0 0 0 5px #08796a26; }
+.trend p { margin: 0; font-size: 14px; }
+@media (max-width: 760px) {
+  .log.trend { overflow-x: auto; }
+  .plot { min-width: 0; }
+}
