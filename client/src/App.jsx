@@ -1,3 +1,4 @@
+import Dashboard from './Dashboard.jsx';
 import { useEffect, useState } from 'react';
 import { request } from './api.js';
 import sunrise from './sunrise.svg';
@@ -43,45 +44,42 @@ export default function App() {
     }
   }
 
+  const brand = (
+    <div className="brand">
+      <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">
+        <path fill="currentColor" d="M17 1Q33 18 33 24a16 16 0 1 1-32 0Q1 18 17 1"/>
+        <path stroke="white" strokeWidth="2.5" fill="none" strokeLinejoin="round" d="M3 25h8l4-8 4 14 4-6h8"/>
+      </svg>
+      Sweety
+    </div>
+  );
+  if (user) return <Dashboard brand={brand} user={user} logout={logout} error={error} setUser={setUser} />;
+
   return (
     <main>
       <aside>
-        <div className="brand">
-          <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">
-            <path fill="currentColor" d="M17 1Q33 18 33 24a16 16 0 1 1-32 0Q1 18 17 1"/>
-            <path stroke="white" strokeWidth="2.5" fill="none" strokeLinejoin="round" d="M3 25h8l4-8 4 14 4-6h8"/>
-          </svg>
-          Sweety
-        </div>
+        {brand}
         <h1>Your glucose diary,<br/><em>one day at a time.</em></h1>
         <img src={sunrise} alt="" />
       </aside>
       <section>
-        {user ? (
-          <div>
-            <h2>Welcome, {user.name}</h2>
-            <p>Signed in as {user.email}</p>
-            <button onClick={logout}>Log out</button>
-          </div>
-        ) : (
-          <form key={String(register)} onSubmit={submit}>
-            <h2>{register ? 'Create your account' : 'Welcome back'}</h2>
-            <p>{register ? 'Start your personal glucose diary.' : 'Log in to your glucose diary.'}</p>
-            {register && <label>Name<input name="name" autoComplete="name" maxLength={100} required /></label>}
-            <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
-            <label>Password<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'}
-              placeholder={register ? 'At least 8 characters' : 'Enter your password'} minLength={8} required /></label>
-            {register && <label>Confirm password<input name="confirm" type="password" autoComplete="new-password" required /></label>}
-            <button disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Log in'}</button>
-            <footer>
-              {register ? 'Already have an account?' : 'New to Sweety?'}{' '}
-              <button type="button" className="link" disabled={busy} onClick={() => {
-                setError('');
-                setRegister(!register);
-              }}>{register ? 'Log in' : 'Create an account'}</button>
-            </footer>
-          </form>
-        )}
+        <form key={String(register)} onSubmit={submit}>
+          <h2>{register ? 'Create your account' : 'Welcome back'}</h2>
+          <p>{register ? 'Start your personal glucose diary.' : 'Log in to your glucose diary.'}</p>
+          {register && <label>Name<input name="name" autoComplete="name" maxLength={100} required /></label>}
+          <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
+          <label>Password<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'}
+            placeholder={register ? 'At least 8 characters' : 'Enter your password'} minLength={8} required /></label>
+          {register && <label>Confirm password<input name="confirm" type="password" autoComplete="new-password" required /></label>}
+          <button disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Log in'}</button>
+          <footer>
+            {register ? 'Already have an account?' : 'New to Sweety?'}{' '}
+            <button type="button" className="link" disabled={busy} onClick={() => {
+              setError('');
+              setRegister(!register);
+            }}>{register ? 'Log in' : 'Create an account'}</button>
+          </footer>
+        </form>
         {error && <p role="alert">{error}</p>}
       </section>
     </main>
