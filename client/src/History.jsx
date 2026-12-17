@@ -10,7 +10,7 @@ export default function History({ range, clearRange, page, setPage, slots, openD
   useEffect(() => {
     let active = true;
     setError('');
-    const query = new URLSearchParams({ page, limit: 20, ...range });
+    const query = new URLSearchParams({ page, limit: 5, groupBy: 'date', ...range });
     request('/readings?' + query)
       .then(data => {
         if (!active) return;
@@ -30,7 +30,7 @@ export default function History({ range, clearRange, page, setPage, slots, openD
   if (error) return <div role="alert">{error} <button onClick={() => setRetry(n => n + 1)}>Retry</button></div>;
   if (!result) return <p role="status">Loading history…</p>;
   const { readings, pagination } = result;
-  const { total, totalPages, limit } = pagination;
+  const { total, totalPages, totalDays, limit } = pagination;
   const offset = (page - 1) * limit;
 
   function changePage(next) {
@@ -45,11 +45,12 @@ export default function History({ range, clearRange, page, setPage, slots, openD
     groups.get(reading.date).push(reading);
   }
 
+  const pageLabel = groups.size === 1 ? 'Day ' + (offset + 1) : 'Days ' + (offset + 1) + '–' + (offset + groups.size);
   return <>
     <div className="day">
       <h1>Reading history</h1>
       {total > 0 && <span role="status">
-        {totalPages > 1 && (offset + 1) + '–' + (offset + readings.length) + ' of '}
+        {totalPages > 1 && (pageLabel + ' of ' + totalDays + ' · ')}
         {total} {total === 1 ? 'reading' : 'readings'}
       </span>}
     </div>

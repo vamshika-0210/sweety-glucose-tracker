@@ -58,6 +58,7 @@ Send JSON and retain the session cookie after login.
 - POST /api/auth/register accepts name, email and password. Use at least eight characters and at most 72 UTF-8 bytes.
 - POST /api/auth/login accepts email and password. GET /api/auth/me returns the current user. POST /api/auth/logout clears the cookie.
 - GET /api/readings?page=1&limit=20 returns the signed-in user's history, newest dates first and fasting through dinner within each day. Page defaults to 1 and limit to 20 (maximum 100). The response includes a readings array and pagination with page, limit, total and totalPages. Pages beyond the last return an empty array. Add a date to paginate a single day, or use startDate and endDate together for an inclusive range. Monthly reports link to History with this range applied.
+- GET /api/readings?page=1&limit=5&groupBy=date returns every slot for up to five dates with readings. In this mode total counts readings, totalDays counts dates and totalPages is based on dates.
 - GET /api/readings?date=2026-10-15 lists the day's entries in slot order.
 - POST /api/readings and PUT /api/readings/:id accept a complete reading such as `{"date":"2026-10-15","slot":"fasting","value":104}`.
 - DELETE /api/readings/:id removes one entry.

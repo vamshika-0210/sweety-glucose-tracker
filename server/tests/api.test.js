@@ -164,3 +164,21 @@ test('history filters both totals and pages by inclusive report dates', async ()
   await request('readings?startDate=2024-03-01', 400, user);
   await request('readings?startDate=2024-03-02&endDate=2024-03-01', 400, user);
 });
+
+test('date pagination keeps all four slots together across a partial day boundary', async () => {
+  const user = await register('Grouped');
+  const slots = ['fasting', 'after_breakfast', 'after_lunch', 'after_dinner'];
+  for (const day of [17, 16, 15, 14, 13, 12]) {
+    for (const slot of day === 17 ? ['fasting'] : slots)
+      await request('readings', 201, user, 'POST', { ...entry, date: '2024-12-' + day, slot });
+  }
+  await add({ date: '2024-12-12' });
+  const path = 'readings?groupBy=date&limit=5&startDate=2024-12-01&endDate=2024-12-17';
+  const first = (await request(path, 200, user)).data;
+  assert.deepEqual(first.pagination, { page: 1, limit: 5, total: 21, totalDays: 6, totalPages: 2 });
+  assert.equal(first.readings.length, 17);
+  assert.equal(first.readings.at(-1).date, '2024-12-13');
+  const second = (await request(path + '&page=2', 200, user)).data;
+  assert.ok(second.readings.every(row => row.date === '2024-12-12'));
+  assert.deepEqual(second.readings.map(row => row.slot), slots);
+});

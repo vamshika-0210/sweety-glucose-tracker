@@ -151,8 +151,8 @@ test('previous month uses the selected reference date and handles an empty month
   expect(screen.queryByText('Daily average')).not.toBeInTheDocument();
 });
 
-function history(readings, page = 1, total = readings.length) {
-  reply({ readings, pagination: { page, limit: 20, total, totalPages: Math.ceil(total / 20) } });
+function history(readings, page = 1, total = readings.length, totalDays = new Set(readings.map(row => row.date)).size) {
+  reply({ readings, pagination: { page, limit: 5, total, totalDays, totalPages: Math.ceil(totalDays / 5) } });
 }
 
 async function openMonth() {
@@ -165,21 +165,21 @@ async function openMonth() {
   expect(requested()).toBe('/api/reports?type=mtd&date=2026-10-15');
 }
 
-test('history paginates individual readings while grouping them by date', async () => {
+test('history requests five dates per page and keeps partially filled days together', async () => {
   await start();
   const slots = ['fasting', 'after_breakfast', 'after_lunch', 'after_dinner'];
   const rows = Array.from({ length: 20 }, (_, i) => ({
     ...entry, id: i + 1, slot: slots[i % 4], date: '2026-10-' + (15 - Math.floor(i / 4))
   }));
-  history(rows, 1, 21);
+  history(rows.slice(0, 17), 1, 21, 6);
   await click('History');
-  expect(await screen.findByText('1–20 of 21 readings')).toBeVisible();
+  expect(await screen.findByText('Days 1–5 of 6 · 21 readings')).toBeVisible();
   expect(screen.getAllByRole('article')).toHaveLength(5);
   expect(button('Previous')).toBeDisabled();
-  history([{ ...entry, id: 21, date: '2026-10-10' }], 2, 21);
+  history(slots.map(slot => ({ ...entry, slot, date: '2026-10-10' })), 2, 21, 6);
   await click('Next');
-  expect(await screen.findByText('21–21 of 21 readings')).toBeVisible();
-  expect(requested()).toBe('/api/readings?page=2&limit=20');
+  expect(await screen.findByText('Day 6 of 6 · 21 readings')).toBeVisible();
+  expect(requested()).toBe('/api/readings?page=2&limit=5&groupBy=date');
   expect(button('Next')).toBeDisabled();
   expect(screen.getAllByRole('article')).toHaveLength(1);
 });
@@ -195,7 +195,7 @@ test('View readings passes the report bounds and Show all removes both filters',
   history([entry, { ...entry, date: '2026-09-30' }]);
   await click('Show all readings');
   expect(await screen.findByText('2 readings')).toBeVisible();
-  expect(requested()).toBe('/api/readings?page=1&limit=20');
+  expect(requested()).toBe('/api/readings?page=1&limit=5&groupBy=date');
   expect(screen.queryByText('Show all readings')).not.toBeInTheDocument();
 });
 

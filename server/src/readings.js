@@ -31,7 +31,9 @@ function positiveInteger(value) {
 readings.get('/', async (req, res) => {
   const { date, page = '1', limit = '20' } = req.query;
   const userId = req.user.id;
-  const { startDate, endDate } = req.query;
+  const { startDate, endDate, groupBy } = req.query;
+  if (groupBy !== undefined && groupBy !== 'date')
+    return res.status(400).json({ error: 'Only grouping by date is supported.' });
   if (startDate !== undefined || endDate !== undefined) {
     if (date !== undefined)
       return res.status(400).json({ error: 'Choose either a date or a range.' });
@@ -44,7 +46,7 @@ readings.get('/', async (req, res) => {
     const error = dateError(date);
     if (error) return res.status(400).json({ error });
     // Preserve the original array response for a single day.
-    if (req.query.page === undefined && req.query.limit === undefined)
+    if (!groupBy && req.query.page === undefined && req.query.limit === undefined)
       return res.json(await listReadings(userId, date, date));
   }
 
@@ -56,6 +58,30 @@ readings.get('/', async (req, res) => {
 
   const filter = 'WHERE user_id=$1 AND ($2::date IS NULL OR reading_date BETWEEN $2 AND $3)';
   const params = [userId, date ?? startDate ?? null, date ?? endDate ?? null];
+  if (groupBy === 'date') {
+    // Page the dates first so every slot for a day stays on the same page.
+    const { rows: [counts] } = await db.query(
+      `SELECT COUNT(*)::int AS total, COUNT(DISTINCT reading_date)::int AS days
+       FROM readings ${filter}`, params
+    );
+    const { rows } = await db.query(
+      `SELECT ${fields} FROM readings
+       WHERE user_id=$1 AND reading_date IN (
+         SELECT DISTINCT reading_date FROM readings ${filter}
+         ORDER BY reading_date DESC LIMIT $5 OFFSET $6
+       )
+       ORDER BY reading_date DESC, array_position($4::text[], slot)`,
+      [...params, slots, Number(limit), offset]
+    );
+    return res.json({
+      readings: rows,
+      pagination: {
+        page: Number(page), limit: Number(limit), total: counts.total,
+        totalDays: counts.days, totalPages: Math.ceil(counts.days / limit)
+      }
+    });
+  }
+
   const count = await db.query(`SELECT COUNT(*) AS total FROM readings ${filter}`, params);
   const total = Number(count.rows[0].total);
   const { rows } = await db.query(
