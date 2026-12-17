@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import App from './App.jsx';
@@ -226,4 +226,27 @@ test('the chart averages each day and breaks its line across missing days', asyn
   const path = screen.getByRole('group').querySelector('path').getAttribute('d');
   // Move to day 1, draw to day 2, then move without drawing to day 4.
   expect(path.match(/[ML]/g)).toEqual(['M', 'L', 'M']);
+});
+
+test('invalid dates block saving against the previously selected day', async () => {
+  await start();
+  const date = screen.getByLabelText('Reading date');
+  fireEvent.change(date, { target: { value: '2026-10-16' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Date cannot be in the future.');
+  expect(screen.queryByText('Daily readings')).not.toBeInTheDocument();
+  reply(empty);
+  fireEvent.change(date, { target: { value: '2026-10-14' } });
+  await screen.findByText(/No readings yet/);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('a network failure allows retry and session expiry explains why login is needed', async () => {
+  await start();
+  fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  await click('History');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach Sweety');
+  reply({ error: 'Please log in.' }, 401);
+  await click('Retry');
+  expect(await screen.findByText('Welcome back')).toBeVisible();
+  expect(screen.getByRole('alert')).toHaveTextContent('Your session expired');
 });

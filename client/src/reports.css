@@ -28,8 +28,5 @@
 .point::before { content: ''; display: block; margin: auto; width: 7px; height: 7px; border: 2px solid #08796a; background: white; border-radius: 50%; }
 .point[aria-pressed=true]::before { background: #08796a; box-shadow: 0 0 0 5px #08796a26; }
 .trend p { margin: 0; font-size: 14px; }
-@media (max-width: 760px) {
-  .log.trend { overflow-x: auto; }
-  .plot { min-width: 0; }
-}
+.chart-scroll { overflow-x: auto; }
 .diary .view-readings { display: block; margin-left: auto; }

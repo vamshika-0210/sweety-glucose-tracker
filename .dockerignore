@@ -13,3 +13,5 @@
 !server/database/**
 **/.env*
 **/*.test.jsx
+!shared/
+!shared/diary.mjs

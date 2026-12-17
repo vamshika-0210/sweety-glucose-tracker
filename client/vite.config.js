@@ -5,9 +5,10 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    coverage: { include: ['src/**/*.{js,jsx}'], reporter: ['text', 'html'] }
+    coverage: { allowExternal: true, include: ['src/**/*.{js,jsx}', '../shared/diary.mjs'], reporter: ['text', 'html'] }
   },
   server: {
+    fs: { allow: ['.', '../shared'] },
     proxy: { '/api': 'http://127.0.0.1:3000' }
   }
 });

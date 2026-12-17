@@ -24,7 +24,7 @@
 .log p { margin: 0 0 20px; }
 .slot { border-top: 1px solid #e5ece8; padding: 15px 0; flex-wrap: wrap; }
 .slot svg { width: 40px; padding: 9px; background: #fff3dc; stroke: #a4621f; fill: none; stroke-width: 1.8; stroke-linecap: round; border-radius: 50%; }
-.slot:last-child svg { background: #ededff; stroke: #625c9e; }
+.slot[data-slot="after_dinner"] svg { background: #ededff; stroke: #625c9e; }
 .slot strong { margin-right: auto; font-weight: 600; }
 @media (max-width: 760px) {
   .diary main { padding: 26px 0; }

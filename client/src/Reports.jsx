@@ -47,7 +47,7 @@ export function ReportDetails({ report, type, slots, openDiary, openHistory }) {
       {slots.map(([key, label, icon]) => {
         const reading = report.readings.find(row => row.slot === key);
         return reading && (
-          <div className="slot" key={key}>
+          <div className="slot" data-slot={key} key={key}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>
             <strong>{label}</strong>
             <span><b>{reading.value}</b> mg/dl</span>

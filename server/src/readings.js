@@ -1,15 +1,13 @@
 import { Router } from 'express';
 import { db } from './db.js';
-import { dateError } from './dates.js';
+import { dateError, glucoseError, slots } from '../../shared/diary.mjs';
 
 export const readings = Router();
-const slots = ['fasting', 'after_breakfast', 'after_lunch', 'after_dinner'];
-const fields = 'id, reading_date::text AS date, slot, value';
+const fields = "id, to_char(reading_date, 'YYYY-MM-DD') AS date, slot, value";
 
 function validate({ date, slot, value }) {
-  if (value == null || value === '') return 'Please enter a glucose value.';
-  if (!Number.isInteger(value) || value < 40 || value > 600)
-    return 'Enter a whole number between 40 and 600 mg/dl.';
+  const error = glucoseError(value);
+  if (error) return error;
   if (!slots.includes(slot)) return 'Choose a valid time slot.';
   return dateError(date);
 }
@@ -123,8 +121,8 @@ async function save(req, res) {
     // The unique constraint also catches simultaneous submissions.
     if (err.code !== '23505') throw err;
     const day = await listReadings(req.user.id, date, date);
-    const full = day.length === 4 && !day.some(row => row.id === Number(id));
-    const message = full ? 'You can add only 4 readings per day.'
+    const full = day.length === slots.length && !day.some(row => row.id === Number(id));
+    const message = full ? `You can add only ${slots.length} readings per day.`
       : 'You already have a reading for ' + slot.replaceAll('_', ' ') + ' on this date.';
     res.status(409).json({ error: message });
   }

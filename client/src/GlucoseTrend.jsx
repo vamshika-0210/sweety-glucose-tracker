@@ -34,26 +34,28 @@ export default function GlucoseTrend({ days }) {
         <h2>Daily average</h2>
         <output>{current.label} · <b>{current.average.toFixed(1)} mg/dl</b></output>
       </div>
-      <div className="plot" role="group" aria-label="Daily glucose averages in mg/dl">
-        {[0, 1, 2, 3, 4].map(i =>
-          <div key={i} className="gridline" style={{ bottom: i * 25 + '%' }}>
-            <span>{bottom + i * step}</span>
-          </div>
-        )}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d={path} stroke="#08796a" strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" />
-        </svg>
-        {points.map((point, i) => (
-          <button key={point.day} className="point" aria-pressed={i === selected}
-            aria-label={point.label + ', ' + point.average.toFixed(1) + ' mg/dl'}
-            style={{ left: x(point) + '%', top: y(point) + '%' }}
-            onClick={() => setSelected(i)} onFocus={() => setSelected(i)}
-            onMouseEnter={() => setSelected(i)} />
-        ))}
-        {Array.from({ length: Math.min(4, span) + 1 }, (_, i) => {
-          const day = first + Math.round(i * span / Math.min(4, span || 1));
-          return <span className="day-label" key={day} style={{ left: x({ day }) + '%' }}>{day}</span>;
-        })}
+      <div className="chart-scroll">
+        <div className="plot" style={{ minWidth: span * 24 }} role="group" aria-label="Daily glucose averages in mg/dl">
+          {[0, 1, 2, 3, 4].map(i =>
+            <div key={i} className="gridline" style={{ bottom: i * 25 + '%' }}>
+              <span>{bottom + i * step}</span>
+            </div>
+          )}
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d={path} stroke="#08796a" strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" />
+          </svg>
+          {points.map((point, i) => (
+            <button key={point.day} className="point" aria-pressed={i === selected}
+              aria-label={point.label + ', ' + point.average.toFixed(1) + ' mg/dl'}
+              style={{ left: x(point) + '%', top: y(point) + '%' }}
+              onClick={() => setSelected(i)} onFocus={() => setSelected(i)}
+              onMouseEnter={() => setSelected(i)} />
+          ))}
+          {Array.from({ length: Math.min(4, span) + 1 }, (_, i) => {
+            const day = first + Math.round(i * span / Math.min(4, span || 1));
+            return <span className="day-label" key={day} style={{ left: x({ day }) + '%' }}>{day}</span>;
+          })}
+        </div>
       </div>
       <p>{span === 0 ? 'One day recorded. Add readings on another day to compare averages.'
         : 'Select a point to see the daily average. Gaps indicate days without readings.'}</p>

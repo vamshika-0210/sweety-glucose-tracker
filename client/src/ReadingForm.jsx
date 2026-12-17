@@ -1,3 +1,4 @@
+import { glucoseError } from '../../shared/diary.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { request } from './api.js';
 import './reading-dialog.css';
@@ -19,14 +20,12 @@ export default function ReadingForm({ action, date, onClose, onSaved, onExpired 
 
   async function submit(event) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const value = Number(form.get('value'));
-    if (!deleting) {
-      if (!form.get('value')) return setError('Please enter a glucose value.');
-      if (!Number.isInteger(value) || value < 40 || value > 600)
-        return setError('Enter a whole number between 40 and 600 mg/dl.');
-    }
+    const raw = new FormData(event.currentTarget).get('value');
+    const value = raw === '' ? null : Number(raw);
+    const validationError = deleting ? null : glucoseError(value);
+    if (validationError) return setError(validationError);
 
+    setError('');
     setSaving(true);
     try {
       const path = reading ? '/readings/' + reading.id : '/readings';

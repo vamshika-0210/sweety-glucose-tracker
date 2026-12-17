@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { request } from './api.js';
 import './history.css';
 
+const daysPerPage = 5;
+
 export default function History({ range, clearRange, page, setPage, slots, openDiary, onExpired }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -10,7 +12,7 @@ export default function History({ range, clearRange, page, setPage, slots, openD
   useEffect(() => {
     let active = true;
     setError('');
-    const query = new URLSearchParams({ page, limit: 5, groupBy: 'date', ...range });
+    const query = new URLSearchParams({ page, limit: daysPerPage, groupBy: 'date', ...range });
     request('/readings?' + query)
       .then(data => {
         if (!active) return;

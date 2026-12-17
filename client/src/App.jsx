@@ -1,5 +1,6 @@
+import { minPasswordLength } from '../../shared/diary.mjs';
 import Dashboard from './Dashboard.jsx';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { request } from './api.js';
 import sunrise from './sunrise.svg';
 
@@ -13,6 +14,11 @@ export default function App() {
     request('/auth/me').then(setUser).catch(err => {
       if (err.status !== 401) setError(err.message);
     }).finally(() => setBusy(false));
+  }, []);
+
+  const endSession = useCallback(() => {
+    setUser(null);
+    setError('Your session expired. Please log in and retry any unsaved changes.');
   }, []);
 
   async function submit(event) {
@@ -53,7 +59,7 @@ export default function App() {
       Sweety
     </div>
   );
-  if (user) return <Dashboard brand={brand} user={user} logout={logout} error={error} setUser={setUser} />;
+  if (user) return <Dashboard brand={brand} user={user} logout={logout} error={error} onExpired={endSession} />;
 
   return (
     <main>
@@ -69,7 +75,7 @@ export default function App() {
           {register && <label>Name<input name="name" autoComplete="name" maxLength={100} required /></label>}
           <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
           <label>Password<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'}
-            placeholder={register ? 'At least 8 characters' : 'Enter your password'} minLength={8} required /></label>
+            placeholder={register ? `At least ${minPasswordLength} characters` : 'Enter your password'} minLength={register ? minPasswordLength : undefined} required /></label>
           {register && <label>Confirm password<input name="confirm" type="password" autoComplete="new-password" required /></label>}
           <button disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Log in'}</button>
           <footer>

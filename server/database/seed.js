@@ -1,17 +1,18 @@
+import { slots, todayInIndia } from '../../shared/diary.mjs';
 import bcrypt from 'bcrypt';
 import { db } from '../src/db.js';
 
 const email = 'demo@sweety.example';
 const password = 'SweetyDemo26!';
-const slots = ['fasting', 'after_breakfast', 'after_lunch', 'after_dinner'];
 
 function sampleReadings(today) {
+  const end = new Date(today);
   const start = new Date(today);
   start.setUTCDate(1);
   start.setUTCMonth(start.getUTCMonth() - 1);
 
   const rows = [];
-  for (const day = start; day <= new Date(today); day.setUTCDate(day.getUTCDate() + 1)) {
+  for (const day = start; day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
     const date = day.toISOString().slice(0, 10);
     const n = day.getUTCDate() + day.getUTCMonth() * 31;
     // Leave gaps for the chart and two open slots to try adding readings today.
@@ -25,7 +26,9 @@ function sampleReadings(today) {
 }
 
 async function seed() {
-  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' });
+  if (process.env.NODE_ENV === 'production')
+    throw new Error('Public sample accounts are disabled in production.');
+  const today = todayInIndia();
   const hash = await bcrypt.hash(password, 12);
   const client = await db.connect();
   try {

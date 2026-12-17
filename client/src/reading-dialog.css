@@ -11,7 +11,7 @@ dialog.reading-dialog {
 .reading-dialog::backdrop { background: #092d2a66; backdrop-filter: blur(3px); }
 .reading-dialog h2 { margin: 0 0 8px; font-size: 24px; }
 .reading-dialog p { margin: 0 0 22px; color: #536c66; }
-.reading-dialog input, .reading-dialog select {
+.diary .reading-dialog input {
   width: 100%;
   margin: 6px 0 0;
   border: 1px solid #cbd7d2;
@@ -22,7 +22,7 @@ dialog.reading-dialog {
   color: inherit;
 }
 .value-field { display: block; position: relative; }
-.value-field input { padding-right: 74px; font-weight: 600; font-size: 20px; }
+.diary .value-field input { padding-right: 74px; font-weight: 600; font-size: 20px; }
 .value-field span { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #57726c; font-weight: 400; }
 .delete-summary { padding: 16px; background: #fff4ef; border-radius: 12px; color: #89352a; }
 .delete-summary strong { display: block; font-size: 21px; }
