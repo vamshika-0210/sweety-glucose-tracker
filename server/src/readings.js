@@ -3,7 +3,7 @@ import { db } from './db.js';
 import { dateError } from './dates.js';
 
 export const readings = Router();
-const slots = ['morning', 'after_breakfast', 'after_lunch', 'after_dinner'];
+const slots = ['fasting', 'after_breakfast', 'after_lunch', 'after_dinner'];
 const fields = 'id, reading_date::text AS date, slot, value';
 
 function validate({ date, slot, value }) {

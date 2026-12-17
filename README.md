@@ -32,13 +32,13 @@ Send JSON and retain the session cookie after login.
 - POST /api/auth/register accepts name, email and password. Use at least eight characters and at most 72 UTF-8 bytes.
 - POST /api/auth/login accepts email and password. GET /api/auth/me returns the current user. POST /api/auth/logout clears the cookie.
 - GET /api/readings?date=2026-10-15 lists the day's entries in slot order.
-- POST /api/readings and PUT /api/readings/:id accept a complete reading such as `{"date":"2026-10-15","slot":"morning","value":104}`.
+- POST /api/readings and PUT /api/readings/:id accept a complete reading such as `{"date":"2026-10-15","slot":"fasting","value":104}`.
 - DELETE /api/readings/:id removes one entry.
 - GET /api/reports?date=2026-10-15&type=mtd returns the range, summary and readings. Supported types are daily, mtd and monthly.
 
 ## Notes
 
-Dates use the Asia/Kolkata calendar. The four slots are morning (fasting), after_breakfast, after_lunch and after_dinner. Each accepts one whole number from 40 to 600 mg/dl per user per day.
+Dates use the Asia/Kolkata calendar. The four slots are fasting, after_breakfast, after_lunch and after_dinner. Each accepts one whole number from 40 to 600 mg/dl per user per day.
 
 Month-to-date includes the selected day. Monthly covers the previous calendar month. Empty reports return a count of zero and null statistics. Reports calculate the summary from the same rows returned to the client, at most 124 per month.
 

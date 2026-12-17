@@ -44,7 +44,7 @@ after(async () => {
   await db.end();
 });
 
-const entry = { date: '2024-03-15', slot: 'morning', value: 104 };
+const entry = { date: '2024-03-15', slot: 'fasting', value: 104 };
 const add = (fields, status = 201) => request('readings', status, alice, 'POST', { ...entry, ...fields });
 
 test('login, duplicate registration, password storage and logout', async () => {
